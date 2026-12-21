@@ -4,3 +4,36 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Download Project
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Electron
+        run: npm install --save-dev electron@latest electron-builder@latest
+
+      - name: Create Windows EXE
+        run: npx electron-builder --win portable --x64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Upload Application
+        uses: actions/upload-artifact@v4
+        with:
+          name: AE-KIT-STUDIO-PRO
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
