@@ -1,0 +1,39 @@
+{
+  "name": "ae-kit-motion-studio-pro",
+  "version": "6.0.0",
+  "description": "AE KIT Professional Motion Graphics Studio",
+  "author": "Youssef",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win portable --x64"
+  },
+  "build": {
+    "appId": "com.aekit.motionstudio",
+    "productName": "AE KIT Motion Studio PRO",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "main.js",
+      "preload.js",
+      "desktop.css",
+      "desktop.js",
+      "assets/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "AE-KIT-Studio-Portable-${version}.${ext}"
+    }
+  }
+}
