@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>AE × KIT Motion Studio PRO</title>
+
+<style>
+body{
+  margin:0;
+  background:#101017;
+  color:white;
+  font-family:"Segoe UI",Arial,sans-serif;
+}
+
+#sourceUI{
+  padding:15px;
+}
+
+.engine-panel{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.engine-panel[hidden]{
+  display:none!important;
+}
+
+.engine-panel h3{
+  margin:0;
+  font-size:15px;
+  color:#bd99ff;
+}
+
+.engine-panel p{
+  margin:0;
+}
+
+.engine-panel input,
+.engine-panel select,
+.engine-panel textarea{
+  max-width:100%;
+}
+
+.engine-panel input[type=file]{
+  font-size:11px;
+}
+
+.engine-panel input[type=range]{
+  width:100%;
+}
+
+.engine-panel button{
+  cursor:pointer;
+}
+
+.engine-panel textarea{
+  min-height:100px;
+}
+
+#videoCanvas{
+  max-height:70vh;
+  max-width:100%;
+}
+
+#status{
+  font-size:11px;
+}
+
+.row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+}
+
+.note{
+  color:#9999b0;
+  font-size:11px;
+  line-height:1.6;
+}
+
+@keyframes pulse{
+  50%{opacity:.55}
+}
+
+.recording{
+  background:#b32645!important;
+  animation:pulse 1s infinite;
+}
+</style>
+</head>
+
+<body>
+
+<div id="sourceUI">
+
+<canvas id="videoCanvas"
+  width="1080" height="1920"></canvas>
+
+<button id="play">▶ Play</button>
+
+<input id="scrubber"
+  type="range" min="0" max="15"
+  value="0" step="0.001">
+
+<span id="timeLabel">0.0 / 15.0</span>
+
+<div id="status">Studio ready</div>
+
+<section class="panel engine-panel" data-name="code">
+
+  <h3>Video Code Studio</h3>
+
+  <p>Paste your video JSON and build a new animation.</p>
+
+  <textarea id="videoCode"
+    spellcheck="false"></textarea>
+
+  <button id="applyCode">▶ BUILD VIDEO</button>
+
+  <div id="codeStatus"></div>
+
+  <div class="row">
+    <button id="currentCode">Current Code</button>
+    <button id="formatCode">Format JSON</button>
+  </div>
+
+  <label>Project name</label>
+
+  <input id="projectName"
+    type="text" value="My Project">
+
+  <button id="saveProject">Save Project</button>
+
+  <button id="downloadCode">Download JSON</button>
+
+  <button id="importCode">Import JSON</button>
+
+  <input type="file" id="codeFile"
+    accept=".json,application/json" hidden>
+
+  <p class="note">
+    Supported scenes: intro, number, quote,
+    chart, outro and text.
+  </p>
+
+</section>
+
+<section class="panel engine-panel"
+  data-name="character" hidden>
+
+  <h3>Character Studio</h3>
+
+  <p>Import a transparent PNG or WebP character.</p>
+
+  <input id="imageFile"
+    type="file" accept="image/png,image/webp,image/jpeg">
+
+  <label>Character Size</label>
+
+  <input type="range" id="characterSize"
+    min="100" max="700" value="390">
+
+  <label>Position</label>
+
+  <select id="characterPosition">
+    <option value="right">Right</option>
+    <option value="left">Left</option>
+    <option value="center">Center</option>
+  </select>
+
+  <label>
+    <input type="checkbox" id="breathing" checked>
+    Breathing animation
+  </label>
+
+  <label>
+    <input type="checkbox" id="characterVisible" checked>
+    Show character
+  </label>
+
+  <button id="removeCharacter">Remove Character</button>
+
+</section>
+
+<section class="panel engine-panel"
+  data-name="audio" hidden>
+
+  <h3>Voice & Audio Studio</h3>
+
+  <input type="file"
+    id="audioFile" accept="audio/*">
+
+  <button id="mic">● Record Voice</button>
+
+  <div id="voiceStatus">No audio loaded</div>
+
+  <label>Audio Volume</label>
+
+  <input type="range" id="volume"
+    min="0" max="1" step=".01" value=".85">
+
+  <button id="fitAudio">Fit Video To Audio</button>
+
+  <button id="clearAudio">Remove Audio</button>
+
+</section>
+
+<section class="panel engine-panel"
+  data-name="text" hidden>
+
+  <h3>Text & Captions</h3>
+
+  <label>Scene</label>
+  <select id="sceneSelect"></select>
+
+  <label>Title</label>
+  <input type="text" id="sceneTitle">
+
+  <label>Darija</label>
+  <textarea id="darijaText" dir="auto"></textarea>
+
+  <label>Arabic</label>
+  <textarea id="arabicText" dir="auto"></textarea>
+
+  <label>English</label>
+  <textarea id="englishText"></textarea>
+
+  <button id="updateText">Update Scene</button>
+
+  <label>
+    <input type="checkbox" id="captions" checked>
+    Show Subtitles
+  </label>
+
+</section>
+
+<section class="panel engine-panel"
+  data-name="settings" hidden>
+
+  <h3>Studio Settings</h3>
+
+  <label>Export FPS</label>
+
+  <select id="exportFPS">
+    <option value="30">30 FPS</option>
+    <option value="60">60 FPS</option>
+  </select>
+
+  <label>Resolution</label>
+
+  <select>
+    <option>1080 × 1920 — Full HD</option>
+  </select>
+
+  <label>
+    <input type="checkbox" id="showBrand" checked>
+    Show AE × KIT branding
+  </label>
+
+  <label>
+    <input type="checkbox" id="loopVideo">
+    Loop playback
+  </label>
+
+  <button id="exportButton">Export Video</button>
+
+  <button id="cancelExport">Cancel Export</button>
+
+  <p class="note">
+    Export uses MediaRecorder.
+    MP4 when supported, otherwise WebM.
+    Keep the application open during export.
+  </p>
+
+</section>
+
+</div>
+
+<script>
+(() => {
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+const canvas = $("videoCanvas");
+const ctx = canvas.getContext("2d");
+
+const W = 1080;
+const H = 1920;
+
+const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
+
+const clone = object =>
+  JSON.parse(JSON.stringify(object));
+
+let video;
+let time = 0;
+let playing = false;
+let clock = 0;
+let language = "darija";
+
+let character = null;
+
+let audioContext = null;
+let audioBuffer = null;
+let audioSource = null;
+let gain = null;
+let audioDestination = null;
+
+let microphone = null;
+let micStream = null;
+
+let recorder = null;
+let exporting = false;
+let finishing = false;
+let cancelled = false;
+
+let dirty = true;
+
+const projectsKey = "AE_KIT_V6_PROJECTS";
+const currentKey = "AE_KIT_V6_CURRENT";
+
+function status(message){
+  $("status").textContent = message;
+}
+
+function change(){
+  dirty = true;
+  window.dispatchEvent(new Event("studio-change"));
+}
+
+function duration(){
+  return video.scenes[video.scenes.length-1].end;
+}
+
+function fps(){
+  return Number($("exportFPS").value);
+}
+
+function makeScene(start,end,type,title,caption,symbol){
+  return {
+    start,
+    end,
+    type,
+    title,
+    symbol:symbol || "",
+    darija:caption,
+    arabic:caption,
+    english:title
+  };
+}
+
+const education = {
+  meta:{
+    title:"3 Rules For Success",
+    brand:"AE × KIT",
+    theme:{
+      purple:"#8242e7",
+      background:"#141020"
+    }
+  },
+  scenes:[
+    makeScene(0,3,"intro","SUCCESS",
+      "ثلاثة ديال القواعد باش تنجح","3"),
+
+    makeScene(3,7,"number","DISCIPLINE",
+      "خاصك تكون منضابط","01"),
+
+    makeScene(7,11,"number","PATIENCE",
+      "النجاح كيحتاج الصبر","02"),
+
+    makeScene(11,15,"number","CONSISTENCY",
+      "الاستمرارية هي سر النجاح","03"),
+
+    makeScene(15,19,"outro","START TODAY",
+      "بدا اليوم وما تسناش","✓")
+  ]
+};
+
+const trading = {
+  meta:{
+    title:"Market Analysis",
+    brand:"AE × KIT",
+    theme:{
+      purple:"#79368c",
+      background:"#10151d"
+    }
+  },
+
+  candles:[
+    [70,78,68,75],
+    [75,79,65,68],
+    [68,71,60,63],
+    [63,69,61,67],
+    [67,76,65,74],
+    [74,82,71,80],
+    [80,84,72,77],
+    [77,81,70,73],
+    [73,80,69,79],
+    [79,88,77,85],
+    [85,91,72,74],
+    [74,76,61,64],
+    [64,66,53,55],
+    [55,60,50,58],
+    [58,62,47,49],
+    [49,51,37,40],
+    [40,46,33,36],
+    [36,42,25,28]
+  ],
+
+  scenes:[
+    makeScene(0,3,"intro","MARKET REVERSAL",
+      "كيفاش كيتبدل اتجاه السوق؟","3"),
+
+    makeScene(3,8,"chart","LIQUIDITY",
+      "هنا كاينة السيولة فوق القمم",""),
+
+    makeScene(8,13,"chart","STRUCTURE SHIFT",
+      "هنا تبدلات بنية السوق",""),
+
+    makeScene(13,18,"chart","BEARISH MOVE",
+      "السوق بدا كيتحرك لتحت",""),
+
+    makeScene(18,21,"outro","STUDY THE MARKET",
+      "تعلم تقرا السوق قبل الدخول","✓")
+  ]
+};
+
+const blank = {
+  meta:{
+    title:"New Video",
+    brand:"AE × KIT",
+    theme:{
+      purple:"#9154ff",
+      background:"#101017"
+    }
+  },
+  scenes:[
+    makeScene(0,4,"intro","MY VIDEO",
+      "كتب المقدمة ديالك هنا","1"),
+
+    makeScene(4,8,"quote","YOUR MESSAGE",
+      "كتب الرسالة ديالك هنا",""),
+
+    makeScene(8,12,"outro","THANK YOU",
+      "شكرا على المشاهدة","✓")
+  ]
+};
+
+function validate(data){
+
+  if(!data || !Array.isArray(data.scenes)){
+    throw new Error("Missing scenes array.");
+  }
+
+  if(!data.scenes.length || data.scenes.length > 200){
+    throw new Error("Use 1 to 200 scenes.");
+  }
+
+  const allowed = [
+    "intro","number","quote",
+    "chart","outro","text"
+  ];
+
+  let expected = 0;
+
+  data.scenes.forEach((scene,index)=>{
+
+    if(!scene ||
+       !Number.isFinite(scene.start) ||
+       !Number.isFinite(scene.end)){
+      throw new Error("Invalid scene "+(index+1));
+    }
+
+    if(Math.abs(scene.start-expected) > .001){
+      throw new Error(
+        "Scene "+(index+1)+" must start at "+expected
+      );
+    }
+
+    if(scene.end <= scene.start || scene.end > 600){
+      throw new Error("Invalid scene duration.");
+    }
+
+    if(!allowed.includes(scene.type)){
+      throw new Error("Unsupported type: "+scene.type);
+    }
+
+    for(const key of [
+      "title","top","symbol","darija","arabic","english"
+    ]){
+      if(scene[key] != null &&
+         typeof scene[key] !== "string"){
+        throw new Error(key+" must be text.");
+      }
+    }
+
+    expected = scene.end;
+  });
+
+  if(data.scenes.some(scene=>scene.type==="chart")){
+
+    if(!Array.isArray(data.candles) ||
+       data.candles.length < 2 ||
+       data.candles.length > 1000){
+      throw new Error("Chart requires 2-1000 candles.");
+    }
+
+    data.candles.forEach(candle=>{
+
+      if(!Array.isArray(candle) ||
+         candle.length!==4 ||
+         !candle.every(Number.isFinite)){
+        throw new Error("Invalid OHLC candle.");
+      }
+
+      const [o,h,l,c] = candle;
+
+      if(h < Math.max(o,c) || l > Math.min(o,c)){
+        throw new Error("Invalid candle high or low.");
+      }
+    });
+  }
+
+  if(!data.meta ||
+     typeof data.meta!=="object" ||
+     Array.isArray(data.meta)){
+    data.meta = {};
+  }
+
+  return data;
+}
+
+function syncCode(){
+  $("videoCode").value = JSON.stringify(video,null,2);
+
+  try{
+    localStorage.setItem(currentKey,JSON.stringify(video));
+  }catch(error){
+    status("Local storage unavailable.");
+  }
+}
+
+function refreshScenes(){
+
+  $("sceneSelect").replaceChildren();
+
+  video.scenes.forEach((scene,index)=>{
+    const option = document.createElement("option");
+
+    option.value = index;
+    option.textContent =
+      (index+1)+" — "+(scene.title || scene.type);
+
+    $("sceneSelect").appendChild(option);
+  });
+
+  loadSceneText();
+}
+
+function loadSceneText(){
+  const scene = video.scenes[Number($("sceneSelect").value)];
+
+  if(!scene)return;
+
+  $("sceneTitle").value = scene.title || "";
+  $("darijaText").value = scene.darija || "";
+  $("arabicText").value = scene.arabic || "";
+  $("englishText").value = scene.english || "";
+}
+
+function load(data){
+
+  if(exporting)return;
+
+  const next = validate(clone(data));
+
+  pause();
+
+  video = next;
+  time = 0;
+
+  $("projectName").value = video.meta.title || "My Project";
+
+  $("scrubber").max = duration();
+  $("scrubber").value = 0;
+
+  refreshScenes();
+  syncCode();
+
+  $("codeStatus").textContent =
+    "✓ "+video.scenes.length+" scenes — "+
+    duration().toFixed(1)+" seconds";
+
+  $("codeStatus").style.color = "#55d9a4";
+
+  change();
+
+  status("Video ready — press Play");
+}
+
+function build(){
+
+  if(exporting)return;
+
+  try{
+    load(JSON.parse($("videoCode").value));
+  }catch(error){
+    $("codeStatus").style.color = "#ff7895";
+    $("codeStatus").textContent = error.message;
+    status("Invalid video code");
+  }
+}
+
+function template(name){
+
+  const templates = {
+    education,
+    trading,
+    blank
+  };
+
+  load(templates[name] || blank);
+}
+
+function projects(){
+  try{
+    const saved = JSON.parse(
+      localStorage.getItem(projectsKey) || "[]"
+    );
+
+    return Array.isArray(saved) ? saved : [];
+  }catch{
+    return [];
+  }
+}
+
+function save(){
+
+  try{
+    const name = $("projectName").value.trim() ||
+                 "My Project";
+
+    const list = projects();
+
+    const entry = {
+      name,
+      video:clone(video)
+    };
+
+    entry.video.meta.title = name;
+
+    const existing = list.findIndex(p=>p.name===name);
+
+    if(existing >= 0){
+      list[existing] = entry;
+    }else{
+      list.unshift(entry);
+    }
+
+    localStorage.setItem(projectsKey,JSON.stringify(list));
+
+    video.meta.title = name;
+
+    syncCode();
+    change();
+
+    status("Project saved: "+name);
+
+  }catch(error){
+    status("Save failed: "+error.message);
+  }
+}
+
+function loadProject(index){
+  const item = projects()[index];
+
+  if(item){
+    try{
+      load(item.video);
+    }catch(error){
+      status(error.message);
+    }
+  }
+}
+
+function downloadBlob(blob,name){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = name;
+
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+
+function download(){
+  downloadBlob(
+    new Blob(
+      [JSON.stringify(video,null,2)],
+      {type:"application/json"}
+    ),
+    "AE-KIT-Project.json"
+  );
+}
+
+function open(){
+  $("codeFile").click();
+}
+
+$("codeFile").onchange = async event=>{
+
+  const file = event.target.files[0];
+
+  if(!file)return;
+
+  try{
+    load(JSON.parse(await file.text()));
+  }catch(error){
+    status("Import failed: "+error.message);
+  }
+
+  event.target.value = "";
+};
+
+function currentScene(){
+  return video.scenes.find(
+    s=>time>=s.start && time<s.end
+  ) || video.scenes[video.scenes.length-1];
+}
+
+function easeOut(n){
+  return 1-Math.pow(1-clamp(n,0,1),3);
+}
+
+function color(value,fallback){
+  return typeof value==="string" &&
+    /^#[0-9a-f]{6}$/i.test(value)
+    ? value : fallback;
+}
+
+function text(value,x,y,size,fill,maxWidth=940,weight=800){
+
+  ctx.save();
+
+  ctx.fillStyle = fill;
+  ctx.font = weight+" "+size+"px Segoe UI, Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  ctx.direction =
+    /[\u0600-\u06ff]/.test(String(value))
+    ? "rtl" : "ltr";
+
+  ctx.fillText(String(value || ""),x,y,maxWidth);
+
+  ctx.restore();
+}
+
+function rounded(x,y,w,h,r,fill){
+  ctx.beginPath();
+  ctx.roundRect(x,y,w,h,r);
+  ctx.fillStyle = fill;
+  ctx.fill();
+}
+
+function background(scene){
+
+  const theme = video.meta.theme || {};
+
+  const base = color(
+    scene.background,
+    color(theme.background,"#141020")
+  );
+
+  const accent = color(
+    scene.color,
+    color(theme.purple,"#8546df")
+  );
+
+  ctx.fillStyle = base;
+  ctx.fillRect(0,0,W,H);
+
+  const glow = ctx.createRadialGradient(
+    500+Math.sin(time*.45)*180,
+    750,
+    20,
+    540,
+    820,
+    1100
+  );
+
+  glow.addColorStop(0,accent+"80");
+  glow.addColorStop(1,base+"00");
+
+  ctx.fillStyle = glow;
+  ctx.fillRect(0,0,W,H);
+
+  ctx.fillStyle = "#ffffff12";
+
+  const offset = (time*12)%55;
+
+  for(let x=25;x<W;x+=55){
+    for(let y=-55;y<H;y+=55){
+      ctx.beginPath();
+      ctx.arc(x,y+offset,2.1,0,Math.PI*2);
+      ctx.fill();
+    }
+  }
+
+  for(let i=0;i<28;i++){
+
+    const x = (i*137+Math.sin(time+i)*17)%W;
+    const y = ((i*211+time*28)%H);
+
+    ctx.fillStyle = "#ffffff20";
+    ctx.beginPath();
+    ctx.arc(x,y,2+i%4,0,Math.PI*2);
+    ctx.fill();
+  }
+
+  return accent;
+}
+
+function drawChart(scene){
+
+  const candles = video.candles;
+
+  const charts = video.scenes.filter(
+    s=>s.type==="chart"
+  );
+
+  const first = charts[0].start;
+  const last = charts[charts.length-1].end;
+
+  const progress = clamp(
+    (time-first)/(last-first),0,1
+  );
+
+  const amount = Math.max(
+    1,
+    Math.ceil(progress*candles.length)
+  );
+
+  const left = 90;
+  const top = 470;
+  const width = 900;
+  const height = 800;
+
+  rounded(55,400,970,950,34,"#0f1722ee");
+
+  const highest = Math.max(
+    ...candles.map(c=>c[1])
+  );
+
+  const lowest = Math.min(
+    ...candles.map(c=>c[2])
+  );
+
+  const range = highest-lowest || 1;
+
+  const py = price =>
+    top+height-(price-lowest)/range*height;
+
+  ctx.lineWidth = 1.5;
+
+  for(let i=0;i<=10;i++){
+    const y = top+height*i/10;
+
+    ctx.strokeStyle = "#ffffff17";
+    ctx.beginPath();
+    ctx.moveTo(left,y);
+    ctx.lineTo(left+width,y);
+    ctx.stroke();
+  }
+
+  for(let i=0;i<=12;i++){
+    const x = left+width*i/12;
+
+    ctx.strokeStyle = "#ffffff12";
+    ctx.beginPath();
+    ctx.moveTo(x,top);
+    ctx.lineTo(x,top+height);
+    ctx.stroke();
+  }
+
+  const step = width/candles.length;
+
+  for(let i=0;i<amount;i++){
+
+    const [o,h,l,c] = candles[i];
+
+    const x = left+i*step+step*.5;
+
+    const shade = c>=o ? "#39dba5" : "#ff526d";
+
+    ctx.strokeStyle = shade;
+    ctx.fillStyle = shade;
+    ctx.lineWidth = Math.max(1,step*.08);
+
+    ctx.beginPath();
+    ctx.moveTo(x,py(h));
+    ctx.lineTo(x,py(l));
+    ctx.stroke();
+
+    ctx.fillRect(
+      x-step*.29,
+      Math.min(py(o),py(c)),
+      Math.max(1,step*.58),
+      Math.max(3,Math.abs(py(c)-py(o)))
+    );
+  }
+
+  const lastPrice = candles[amount-1][3];
+
+  text(
+    "PRICE  "+lastPrice.toFixed(2),
+    540,1313,31,"#80efca"
+  );
+}
+
+function drawCharacter(scene){
+
+  if(!character ||
+     !$("characterVisible").checked ||
+     scene.character===false)return;
+
+  const size = clamp(
+    Number(scene.characterSize) ||
+    Number($("characterSize").value),
+    100,700
+  );
+
+  const position =
+    scene.position || $("characterPosition").value;
+
+  let x = W/2;
+
+  if(position==="left")x=size*.5+30;
+  if(position==="right")x=W-size*.5-30;
+
+  const ratio =
+    character.naturalHeight / character.naturalWidth;
+
+  const h = Math.min(900,size*ratio);
+  const w = h/ratio;
+
+  const breathing = $("breathing").checked;
+
+  const bounce = breathing ?
+    Math.sin(time*3.2)*9 : 0;
+
+  const scale = breathing ?
+    1+Math.sin(time*3.2)*.012 : 1;
+
+  ctx.save();
+
+  ctx.translate(x,1580+bounce);
+  ctx.scale(scale,scale);
+
+  ctx.shadowColor = "#00000070";
+  ctx.shadowBlur = 28;
+
+  ctx.drawImage(character,-w/2,-h,w,h);
+
+  ctx.restore();
+}
+
+function caption(value){
+
+  if(!value || !$("captions").checked)return;
+
+  ctx.save();
+
+  ctx.font = "700 48px Segoe UI,Arial";
+
+  const words = value.split(/\s+/);
+  const lines = [];
+  let line = "";
+
+  for(const word of words){
+
+    const next = line ? line+" "+word : word;
+
+    if(ctx.measureText(next).width>880 && line){
+      lines.push(line);
+      line = word;
+    }else{
+      line = next;
+    }
+  }
+
+  if(line)lines.push(line);
+
+  const visible = lines.slice(0,4);
+  const h = visible.length*66+50;
+
+  rounded(55,1790-h,970,h,28,"#080811df");
+
+  visible.forEach((row,index)=>{
+    text(
+      row,
+      540,
+      1790-h+57+index*66,
+      48,
+      "#ffffff",
+      890,
+      700
+    );
+  });
+
+  ctx.restore();
+}
+
+function render(){
+
+  ctx.save();
+
+  try{
+
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.globalAlpha = 1;
+
+    const scene = currentScene();
+
+    const local = time-scene.start;
+
+    const progress = clamp(
+      local/(scene.end-scene.start),
+      0,1
+    );
+
+    const entry = easeOut(local/.65);
+
+    const accent = background(scene);
+
+    if($("showBrand").checked){
+      text(
+        video.meta.brand || "AE × KIT",
+        540,110,35,"#ffffffaa",900,700
+      );
+    }
+
+    const title =
+      scene.titles?.[language]?.title ||
+      scene.title || "";
+
+    const top =
+      scene.titles?.[language]?.top ||
+      scene.top || "";
+
+    ctx.save();
+
+    try{
+
+      ctx.globalAlpha = entry;
+
+      ctx.translate(0,(1-entry)*95);
+
+      if(scene.type==="chart"){
+
+        text(title,540,285,79,"#ffffff");
+
+        drawChart(scene);
+
+      }else if(
+        scene.type==="number" ||
+        scene.type==="intro"
+      ){
+
+        const radius =
+          (235+Math.sin(time*2)*9) *
+          (.75+.25*entry);
+
+        ctx.beginPath();
+
+        ctx.arc(
+          540,745,radius,0,Math.PI*2
+        );
+
+        ctx.fillStyle = accent;
+        ctx.fill();
+
+        ctx.strokeStyle = "#ffffff55";
+        ctx.lineWidth = 3;
+
+        ctx.beginPath();
+        ctx.arc(
+          540,745,radius+28,
+          -.5+time*.35,
+          4.4+time*.35
+        );
+        ctx.stroke();
+
+        text(
+          scene.symbol || "01",
+          540,725,230,"#ffffff",700,900
+        );
+
+        text(top,540,380,52,"#ffffffb0");
+
+        text(title,540,1120,108,"#ffffff");
+
+      }else if(scene.type==="outro"){
+
+        text(
+          scene.symbol || "✓",
+          540,650,230,accent
+        );
+
+        text(title,540,945,108,"#ffffff");
+
+        rounded(
+          340,
+          1055,
+          400*entry,
+          9,
+          5,
+          accent
+        );
+
+      }else{
+
+        rounded(
+          70,490,940,720,45,
+          "#ffffff0e"
+        );
+
+        text(
+          scene.type==="quote" ? "“" : top,
+          540,630,145,accent
+        );
+
+        text(
+          title,540,855,100,"#ffffff",870
+        );
+
+        rounded(
+          290,1050,500*entry,8,4,accent
+        );
+      }
+
+      if(scene.footer){
+        text(
+          scene.footer,
+          540,1390,38,"#ffffffbb"
+        );
+      }
+
+    }finally{
+      ctx.restore();
+    }
+
+    drawCharacter(scene);
+
+    caption(scene[language] || "");
+
+    rounded(80,1845,920,6,3,"#ffffff20");
+
+    rounded(
+      80,1845,
+      Math.max(1,920*progress),
+      6,3,accent
+    );
+
+  }finally{
+    ctx.restore();
+  }
+}
+
+function safeRender(){
+
+  try{
+    render();
+    dirty = false;
+  }catch(error){
+
+    console.error(error);
+
+    playing = false;
+
+    stopAudio();
+
+    if(exporting)finishExport(true);
+
+    dirty = false;
+
+    status("Render error: "+error.message);
+  }
+}
+
+async function ensureAudio(){
+
+  if(!audioContext){
+
+    audioContext = new AudioContext();
+
+    gain = audioContext.createGain();
+
+    gain.gain.value = Number($("volume").value);
+
+    gain.connect(audioContext.destination);
+
+    audioDestination =
+      audioContext.createMediaStreamDestination();
+
+    gain.connect(audioDestination);
+  }
+
+  if(audioContext.state==="suspended"){
+    await audioContext.resume();
+  }
+}
+
+function stopAudio(){
+
+  if(audioSource){
+    try{
+      audioSource.stop();
+    }catch{}
+
+    audioSource.disconnect();
+    audioSource = null;
+  }
+}
+
+function startAudio(){
+
+  stopAudio();
+
+  if(!audioBuffer || time>=audioBuffer.duration)return;
+
+  audioSource = audioContext.createBufferSource();
+
+  audioSource.buffer = audioBuffer;
+
+  audioSource.connect(gain);
+
+  audioSource.start(0,time);
+}
+
+async function play(){
+
+  if(playing || finishing)return;
+
+  try{
+
+    if(time>=duration())time=0;
+
+    if(audioBuffer){
+      await ensureAudio();
+      startAudio();
+    }
+
+    clock = performance.now()-time*1000;
+
+    playing = true;
+
+    $("play").textContent = "Ⅱ Pause";
+
+    if(!exporting)status("Playing");
+
+    dirty = true;
+
+  }catch(error){
+
+    status("Playback error: "+error.message);
+
+    if(exporting)finishExport(true);
+  }
+}
+
+function pause(){
+
+  playing = false;
+
+  stopAudio();
+
+  $("play").textContent = "▶ Play";
+
+  dirty = true;
+}
+
+function toggle(){
+
+  if(exporting)return;
+
+  if(playing){
+    pause();
+    status("Paused");
+  }else{
+    play();
+  }
+}
+
+function seek(value){
+
+  if(exporting || !Number.isFinite(value))return;
+
+  time = clamp(value,0,duration());
+
+  clock = performance.now()-time*1000;
+
+  if(playing)startAudio();
+
+  dirty = true;
+}
+
+function animate(now){
+
+  try{
+
+    if(playing){
+
+      time = Math.max(0,(now-clock)/1000);
+
+      if(time>=duration()){
+
+        time = duration();
+
+        dirty = true;
+
+        if(exporting){
+
+          safeRender();
+
+          finishExport(false);
+
+        }else if($("loopVideo").checked){
+
+          time = 0;
+          clock = now;
+          startAudio();
+
+        }else{
+
+          pause();
+          status("Playback completed");
+        }
+      }
+
+      dirty = true;
+    }
+
+    if(dirty){
+
+      safeRender();
+
+      $("scrubber").value = time;
+
+      $("timeLabel").textContent =
+        time.toFixed(1)+" / "+
+        duration().toFixed(1)+" s";
+
+      if(exporting && !finishing){
+        status(
+          "Exporting "+
+          Math.floor(time/duration()*100)+"%"
+        );
+      }
+    }
+
+  }catch(error){
+
+    console.error(error);
+
+    pause();
+
+    if(exporting)finishExport(true);
+
+    status("Animation error: "+error.message);
+
+  }finally{
+
+    requestAnimationFrame(animate);
+  }
+}
+
+$("imageFile").onchange = event=>{
+
+  const file = event.target.files[0];
+
+  if(!file || exporting)return;
+
+  const image = new Image();
+  const url = URL.createObjectURL(file);
+
+  image.onload = ()=>{
+
+    character = image;
+
+    URL.revokeObjectURL(url);
+
+    $("characterVisible").checked = true;
+
+    change();
+
+    status("Character loaded");
+  };
+
+  image.onerror = ()=>{
+    URL.revokeObjectURL(url);
+    status("Cannot load image");
+  };
+
+  image.src = url;
+
+  event.target.value = "";
+};
+
+$("removeCharacter").onclick = ()=>{
+
+  if(exporting)return;
+
+  character = null;
+
+  change();
+
+  status("Character removed");
+};
+
+[
+  "characterSize",
+  "characterPosition",
+  "breathing",
+  "characterVisible",
+  "captions",
+  "showBrand"
+].forEach(id=>{
+  $(id).oninput = change;
+});
+
+async function importAudio(arrayBuffer){
+
+  if(exporting)return;
+
+  await ensureAudio();
+
+  const decoded = await audioContext.decodeAudioData(
+    arrayBuffer
+  );
+
+  pause();
+
+  audioBuffer = decoded;
+
+  $("voiceStatus").textContent =
+    "Audio: "+audioBuffer.duration.toFixed(1)+" s";
+
+  change();
+
+  status("Audio ready");
+}
+
+$("audioFile").onchange = async event=>{
+
+  const file = event.target.files[0];
+
+  if(!file)return;
+
+  try{
+    await importAudio(await file.arrayBuffer());
+  }catch(error){
+    status("Audio error: "+error.message);
+  }
+
+  event.target.value = "";
+};
+
+$("volume").oninput = ()=>{
+
+  if(gain){
+    gain.gain.value = Number($("volume").value);
+  }
+};
+
+$("clearAudio").onclick = ()=>{
+
+  if(exporting)return;
+
+  stopAudio();
+  audioBuffer = null;
+
+  $("voiceStatus").textContent = "No audio loaded";
+
+  change();
+};
+
+$("fitAudio").onclick = ()=>{
+
+  if(!audioBuffer || exporting){
+    status("Load audio first");
+    return;
+  }
+
+  if(audioBuffer.duration<2 || audioBuffer.duration>600){
+    status("Audio must be 2 to 600 seconds.");
+    return;
+  }
+
+  const next = clone(video);
+
+  const ratio = audioBuffer.duration/duration();
+
+  next.scenes.forEach(scene=>{
+    scene.start *= ratio;
+    scene.end *= ratio;
+  });
+
+  next.scenes[next.scenes.length-1].end =
+    audioBuffer.duration;
+
+  load(next);
+};
+
+$("mic").onclick = async ()=>{
+
+  if(exporting)return;
+
+  if(microphone && microphone.state==="recording"){
+    microphone.stop();
+    return;
+  }
+
+  try{
+
+    pause();
+
+    micStream = await navigator.mediaDevices.getUserMedia({
+      audio:true,
+      video:false
+    });
+
+    microphone = new MediaRecorder(micStream);
+
+    const parts = [];
+
+    microphone.ondataavailable = event=>{
+      if(event.data.size)parts.push(event.data);
+    };
+
+    microphone.onstop = async ()=>{
+
+      micStream.getTracks().forEach(track=>track.stop());
+
+      $("mic").textContent = "● Record Voice";
+      $("mic").classList.remove("recording");
+
+      try{
+
+        const blob = new Blob(parts,{
+          type:microphone.mimeType
+        });
+
+        await importAudio(await blob.arrayBuffer());
+
+      }catch(error){
+        status("Recording error: "+error.message);
+      }
+    };
+
+    microphone.start();
+
+    $("mic").textContent = "■ Stop Recording";
+    $("mic").classList.add("recording");
+
+    status("Recording voice...");
+
+  }catch(error){
+
+    if(micStream){
+      micStream.getTracks().forEach(track=>track.stop());
+    }
+
+    status("Microphone: "+error.message);
+  }
+};
+
+function finishExport(abort){
+
+  if(!exporting || finishing)return;
+
+  finishing = true;
+  cancelled = abort;
+
+  pause();
+
+  if(recorder && recorder.state!=="inactive"){
+    recorder.stop();
+  }else{
+    exporting = false;
+    finishing = false;
+  }
+}
+
+async function exportVideo(){
+
+  if(exporting)return;
+
+  if(microphone && microphone.state==="recording"){
+    status("Stop microphone recording first");
+    return;
+  }
+
+  let stream;
+
+  try{
+
+    if(!window.MediaRecorder || !canvas.captureStream){
+      throw new Error("Video recorder unavailable");
+    }
+
+    pause();
+
+    exporting = true;
+    finishing = false;
+    cancelled = false;
+
+    time = 0;
+
+    stream = canvas.captureStream(fps());
+
+    if(audioBuffer){
+
+      await ensureAudio();
+
+      audioDestination.stream.getAudioTracks()
+        .forEach(track=>{
+          stream.addTrack(track.clone());
+        });
+    }
+
+    const formats = [
+      "video/mp4;codecs=avc1.42001f,mp4a.40.2",
+      "video/mp4",
+      "video/webm;codecs=vp9,opus",
+      "video/webm;codecs=vp8,opus",
+      "video/webm"
+    ];
+
+    const mime = formats.find(type=>
+      MediaRecorder.isTypeSupported(type)
+    );
+
+    if(!mime){
+      throw new Error("No supported export format");
+    }
+
+    recorder = new MediaRecorder(stream,{
+      mimeType:mime,
+      videoBitsPerSecond:12000000
+    });
+
+    const chunks = [];
+
+    recorder.ondataavailable = event=>{
+      if(event.data.size)chunks.push(event.data);
+    };
+
+    recorder.onerror = event=>{
+      cancelled = true;
+      status(event.error?.message || "Export failed");
+      finishExport(true);
+    };
+
+    recorder.onstop = ()=>{
+
+      stream.getTracks().forEach(track=>track.stop());
+
+      exporting = false;
+      finishing = false;
+
+      if(!cancelled && chunks.length){
+
+        const extension = mime.includes("mp4")
+          ? "mp4" : "webm";
+
+        downloadBlob(
+          new Blob(chunks,{type:mime}),
+          "AE-KIT-Video-"+Date.now()+"."+extension
+        );
+
+        status("Export completed — "+extension.toUpperCase());
+
+      }else{
+
+        status("Export cancelled or failed");
+      }
+
+      recorder = null;
+      dirty = true;
+    };
+
+    recorder.start(1000);
+
+    render();
+
+    await play();
+
+  }catch(error){
+
+    cancelled = true;
+
+    if(recorder && recorder.state!=="inactive"){
+      recorder.stop();
+    }
+
+    if(stream){
+      stream.getTracks().forEach(track=>track.stop());
+    }
+
+    exporting = false;
+    finishing = false;
+
+    status("Export error: "+error.message);
+  }
+}
+
+$("play").onclick = toggle;
+
+$("scrubber").oninput = event=>{
+  seek(Number(event.target.value));
+};
+
+$("applyCode").onclick = build;
+
+$("currentCode").onclick = syncCode;
+
+$("formatCode").onclick = ()=>{
+
+  try{
+
+    $("videoCode").value = JSON.stringify(
+      JSON.parse($("videoCode").value),
+      null,
+      2
+    );
+
+  }catch(error){
+    $("codeStatus").textContent = error.message;
+  }
+};
+
+$("saveProject").onclick = save;
+$("downloadCode").onclick = download;
+$("importCode").onclick = open;
+
+$("sceneSelect").onchange = loadSceneText;
+
+$("updateText").onclick = ()=>{
+
+  if(exporting)return;
+
+  const index = Number($("sceneSelect").value);
+
+  const scene = video.scenes[index];
+
+  scene.title = $("sceneTitle").value;
+  scene.darija = $("darijaText").value;
+  scene.arabic = $("arabicText").value;
+  scene.english = $("englishText").value;
+
+  syncCode();
+  refreshScenes();
+
+  $("sceneSelect").value = index;
+
+  loadSceneText();
+  change();
+
+  status("Scene updated");
+};
+
+$("exportButton").onclick = exportVideo;
+
+$("cancelExport").onclick = ()=>{
+  finishExport(true);
+};
+
+window.AEStudio = {
+
+  video:()=>video,
+
+  time:()=>time,
+
+  duration,
+
+  fps,
+
+  toggle,
+
+  seek,
+
+  template,
+
+  build,
+
+  open,
+
+  save,
+
+  download,
+
+  projects,
+
+  loadProject,
+
+  exportVideo,
+
+  language:()=>language,
+
+  setLanguage:value=>{
+
+    if(exporting)return;
+
+    language = value;
+
+    change();
+  },
+
+  hasCharacter:()=>
+    Boolean(character && $("characterVisible").checked),
+
+  audioDuration:()=>
+    audioBuffer ? audioBuffer.duration : 0
+};
+
+try{
+
+  const saved = localStorage.getItem(currentKey);
+
+  load(saved ? JSON.parse(saved) : education);
+
+}catch{
+
+  load(education);
+}
+
+requestAnimationFrame(animate);
+
+})();
+</script>
+
+</body>
+</html>
