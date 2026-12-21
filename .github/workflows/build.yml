@@ -1,58 +1,6 @@
-Ctrl + A Backspace
 name: AE KIT Windows Builder
 
 on:
   push:
     branches:
       - main
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-jobs:
-  build:
-    runs-on: windows-latest
-
-    steps:
-      - name: Download Source Code
-        uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
-      - name: Check Project Files
-        shell: pwsh
-        run: |
-          Get-ChildItem
-          $files = @(
-            "package.json",
-            "main.js",
-            "preload.js",
-            "desktop.css",
-            "desktop.js",
-            "index.html"
-          )
-          foreach ($file in $files) {
-            if (!(Test-Path $file)) {
-              throw "Missing file: $file"
-            }
-          }
-
-      - name: Install Electron
-        run: npm install --save-dev electron@latest electron-builder@latest
-
-      - name: Build Portable EXE
-        run: npx electron-builder --win portable --x64 --publish never
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-
-      - name: Upload Application
-        uses: actions/upload-artifact@v4
-        with:
-          name: AE-KIT-STUDIO-PRO-WINDOWS
-          path: dist/*.exe
-          if-no-files-found: error
-          retention-days: 30
